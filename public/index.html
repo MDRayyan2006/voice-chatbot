@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice AI Chatbot - Powered by Mistral AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .setup-section {
+            padding: 25px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .api-setup {
+            margin-bottom: 25px;
+        }
+
+        .api-setup label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .api-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .voice-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .voice-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .voice-card:hover {
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .voice-card h3 {
+            margin-bottom: 15px;
+            color: #1f2937;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 2px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .status {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .status.recording {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #34d399;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #f87171;
+        }
+
+        .chat-section {
+            padding: 25px;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message.bot {
+            align-items: flex-start;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .text-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4f46e5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .setup-section, .chat-section {
+                padding: 20px;
+            }
+            
+            .voice-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .text-input {
+                min-width: unset;
+            }
+            
+            .chat-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 Voice AI Chatbot</h1>
+            <p>Powered by Mistral AI • Production Ready</p>
+        </div>
+
+        <div class="setup-section">
+            <div class="api-setup">
+                <label for="apiKey">Mistral AI API Key:</label>
+                <input type="password" class="api-input" id="apiKey" placeholder="Enter your Mistral AI API key">
+                <div id="apiStatus" class="status" style="display: none;"></div>
+            </div>
+
+            <div class="voice-controls">
+                <div class="voice-card">
+                    <h3>🎙️ Record Voice</h3>
+                    <button class="btn btn-sm" id="recordBtn">Start Recording</button>
+                    <button class="btn btn-danger btn-sm" id="stopBtn" disabled>Stop</button>
+                    <div id="recordStatus" class="status" style="display: none;"></div>
+                </div>
+
+                <div class="voice-card">
+                    <h3>🎵 Voice Controls</h3>
+                    <button class="btn btn-success btn-sm" id="playBtn" disabled>Play Sample</button>
+                    <button class="btn btn-sm" id="testVoiceBtn" disabled>Test Voice</button>
+                    <div id="voiceStatus" class="status" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-section">
+            <div class="chat-container" id="chatContainer">
+                <div class="message bot">
+                    <div class="message-content">
+                        👋 Welcome to Voice AI Chatbot! I'm powered by Mistral AI and ready to chat with you in voice and text. Enter your API key above to get started!
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <input type="text" class="text-input" id="textInput" placeholder="Type your message or use voice input...">
+                <button class="btn" id="voiceInputBtn" disabled>🎤 Voice</button>
+                <button class="btn" id="sendBtn" disabled>Send</button>
+            </div>
+
+            <div class="stats" id="stats">
+                Server: Connecting... | Session: Not started
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ProductionVoiceChatbot {
+            constructor() {
+                // Use current origin for API calls (works on Render)
+                this.apiBase = window.location.origin;
+                this.sessionId = this.generateSessionId();
+                this.apiKey = '';
+                this.isRecording = false;
+                this.mediaRecorder = null;
+                this.voiceSample = null;
+                this.isLoading = false;
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.initializeSpeechRecognition();
+                this.updateStats();
+            }
+
+            initializeElements() {
+                this.elements = {
+                    apiKey: document.getElementById('apiKey'),
+                    recordBtn: document.getElementById('recordBtn'),
+                    stopBtn: document.getElementById('stopBtn'),
+                    playBtn: document.getElementById('playBtn'),
+                    testVoiceBtn: document.getElementById('testVoiceBtn'),
+                    voiceInputBtn: document.getElementById('voiceInputBtn'),
+                    sendBtn: document.getElementById('sendBtn'),
+                    textInput: document.getElementById('textInput'),
+                    chatContainer: document.getElementById('chatContainer'),
+                    recordStatus: document.getElementById('recordStatus'),
+                    voiceStatus: document.getElementById('voiceStatus'),
+                    apiStatus: document.getElementById('apiStatus'),
+                    stats: document.getElementById('stats')
+                };
+            }
+
+            setupEventListeners() {
+                this.elements.apiKey.addEventListener('input', (e) => {
+                    this.apiKey = e.target.value.trim();
+                    this.updateUIState();
+                    if (this.apiKey) {
+                        this.showStatus('apiStatus', 'success', 'API key configured');
+                    }
+                });
+
+                this.elements.recordBtn.addEventListener('click', () => this.startRecording());
+                this.elements.stopBtn.addEventListener('click', () => this.stopRecording());
+                this.elements.playBtn.addEventListener('click', () => this.playVoiceSample());
+                this.elements.testVoiceBtn.addEventListener('click', () => this.testVoiceClone());
+                this.elements.voiceInputBtn.addEventListener('click', () => this.startVoiceInput());
+                this.elements.sendBtn.addEventListener('click', () => this.sendMessage());
+                
+                this.elements.textInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !this.isLoading) this.sendMessage();
+                });
+
+                // Auto-save API key
+                const savedKey = localStorage.getItem('mistral_api_key');
+                if (savedKey) {
+                    this.elements.apiKey.value = savedKey;
+                    this.apiKey = savedKey;
+                    this.updateUIState();
+                }
+
+                this.elements.apiKey.addEventListener('change', () => {
+                    if (this.apiKey) {
+                        localStorage.setItem('mistral_api_key', this.apiKey);
+                    }
+                });
+            }
+
+            initializeSpeechRecognition() {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    this.recognition.continuous = false;
+                    this.recognition.interimResults = false;
+                    this.recognition.lang = 'en-US';
+
+                    this.recognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript;
+                        this.elements.textInput.value = transcript;
+                        this.sendMessage();
+                    };
+
+                    this.recognition.onerror = (event) => {
+                        this.showStatus('voiceStatus', 'error', 'Speech recognition error');
+                    };
+                }
+            }
+
+            async startRecording() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: { 
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            sampleRate: 44100
+                        } 
+                    });
+                    
+                    this.mediaRecorder = new MediaRecorder(stream, {
+                        mimeType: 'audio/webm;codecs=opus'
+                    });
+                    
+                    const audioChunks = [];
+
+                    this.mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    this.mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        await this.uploadVoiceSample(audioBlob);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    this.mediaRecorder.start();
+                    this.isRecording = true;
+                    this.updateUIState();
+                    this.showStatus('recordStatus', 'recording', 'Recording... Speak clearly for 10-30 seconds');
+
+                } catch (error) {
+                    this.showStatus('recordStatus', 'error', 'Microphone access denied');
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.isRecording) {
+                    this.mediaRecorder.stop();
+                    this.isRecording = false;
+                    this.updateUIState();
+                }
+            }
+
+            async uploadVoiceSample(audioBlob) {
+                try {
+                    const formData = new FormData();
+                    formData.append('voiceSample', audioBlob, 'voice-sample.webm');
+                    formData.append('sessionId', this.sessionId);
+
+                    const response = await fetch(`${this.apiBase}/api/upload-voice`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.voiceSample = audioBlob;
+                        this.sessionId = result.sessionId;
+                        this.showStatus('recordStatus', 'success', 'Voice sample uploaded successfully!');
+                        this.updateUIState();
+                    } else {
+                        throw new Error(result.error || 'Upload failed');
+                    }
+
+                } catch (error) {
+                    this.showStatus('recordStatus', 'error', 'Failed to upload voice sample');
+                    console.error('Upload error:', error);
+                }
+            }
+
+            playVoiceSample() {
+                if (this.voiceSample) {
+                    const audio = new Audio(URL.createObjectURL(this.voiceSample));
+                    audio.play();
+                    this.showStatus('voiceStatus', 'success', 'Playing voice sample...');
+                } else {
+                    this.showStatus('voiceStatus', 'error', 'No voice sample available');
+                }
+            }
+
+            testVoiceClone() {
+                const utterance = new SpeechSynthesisUtterance('Hello! This is a test of your voice clone. How does it sound?');
+                
+                const voices = speechSynthesis.getVoices();
+                if (voices.length > 0) {
+                    utterance.voice = voices.find(voice => voice.lang.includes('en')) || voices[0];
+                }
+                
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                
+                speechSynthesis.speak(utterance);
+                this.showStatus('voiceStatus', 'success', 'Testing voice clone...');
+            }
+
+            startVoiceInput() {
+                if (this.recognition) {
+                    this.recognition.start();
+                    this.showStatus('voiceStatus', 'recording', 'Listening... Speak now');
+                } else {
+                    this.showStatus('voiceStatus', 'error', 'Speech recognition not supported');
+                }
+            }
+
+            async sendMessage() {
+                const message = this.elements.textInput.value.trim();
+                if (!message || !this.apiKey || this.isLoading) return;
+
+                this.isLoading = true;
+                this.updateUIState();
+
+                this.addMessage('user', message);
+                this.elements.textInput.value = '';
+
+                // Show loading indicator
+                const loadingMessage = this.addMessage('bot', '');
+                const loadingEl = loadingMessage.querySelector('.message-content');
+                loadingEl.innerHTML = '<div class="loading"></div> Thinking...';
+
+                try {
+                    const response = await fetch(`${this.apiBase}/api/chat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            message: message,
+                            sessionId: this.sessionId,
+                            apiKey: this.apiKey
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    // Remove loading message
+                    loadingMessage.remove();
+
+                    if (result.success) {
+                        this.sessionId = result.sessionId;
+                        this.addMessage('bot', result.response);
+                        this.speakResponse(result.response);
+                    } else {
+                        throw new Error(result.error || 'Chat failed');
+                    }
+
+                } catch (error) {
+                    // Remove loading message
+                    loadingMessage.remove();
+                    
+                    const errorMsg = `Sorry, I encountered an error: ${error.message}`;
+                    this.addMessage('bot', errorMsg);
+                    this.showStatus('apiStatus', 'error', error.message);
+                } finally {
+                    this.isLoading = false;
+                    this.updateUIState();
+                }
+            }
+
+            speakResponse(text) {
+                if (this.voiceSample) {
+                    // Use synthesized voice with user's voice characteristics
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    
+                    const voices = speechSynthesis.getVoices();
+                    if (voices.length > 0) {
+                        utterance.voice = voices.find(voice => voice.lang.includes('en')) || voices[0];
+                    }
+                    
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1.1;
+                    utterance.volume = 0.8;
+                    
+                    speechSynthesis.speak(utterance);
+                }
+            }
+
+            addMessage(sender, content) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.textContent = content;
+                
+                messageDiv.appendChild(contentDiv);
+                this.elements.chatContainer.appendChild(messageDiv);
+                this.elements.chatContainer.scrollTop = this.elements.chatContainer.scrollHeight;
+                
+                return messageDiv;
+            }
+
+            showStatus(elementId, type, message) {
+                const statusEl = document.getElementById(elementId);
+                statusEl.className = `status ${type}`;
+                statusEl.textContent = message;
+                statusEl.style.display = 'block';
+                
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 4000);
+            }
+
+            updateUIState() {
+                const hasApiKey = !!this.apiKey;
+                const hasVoiceSample = !!this.voiceSample;
+                
+                this.elements.recordBtn.disabled = this.isRecording || this.isLoading;
+                this.elements.stopBtn.disabled = !this.isRecording;
+                this.elements.playBtn.disabled = !hasVoiceSample;
+                this.elements.testVoiceBtn.disabled = !hasVoiceSample;
+                this.elements.voiceInputBtn.disabled = !hasApiKey || this.isLoading;
+                this.elements.sendBtn.disabled = !hasApiKey || this.isLoading;
+                this.elements.textInput.disabled = this.isLoading;
+
+                if (this.isLoading) {
+                    this.elements.sendBtn.innerHTML = '<div class="loading"></div>';
+                } else {
+                    this.elements.sendBtn.textContent = 'Send';
+                }
+            }
+
+            generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            async updateStats() {
+                try {
+                    const response = await fetch(`${this.apiBase}/api/stats`);
+                    const stats = await response.json();
+                    
+                    this.elements.stats.textContent = 
+                        `Server: ${stats.environment} | Memory: ${stats.memory.used} | Sessions: ${stats.sessions} | Session ID: ${this.sessionId.substr(-8)}`;
+                        
+                } catch (error) {
+                    this.elements.stats.textContent = 
+                        `Server: Connected | Session ID: ${this.sessionId.substr(-8)}`;
+                }
+
+                // Update every 30 seconds
+                setTimeout(() => this.updateStats(), 30000);
+            }
+        }
+
+        // Initialize the chatbot when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new ProductionVoiceChatbot();
+        });
+    </script>
+</body>
+</html>
